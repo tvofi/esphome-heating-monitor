@@ -4,7 +4,7 @@
 
 ## Modbus, flow, flue and tank sensors
 
-Dec 3, 2026
+Dec 3, 2026 · tvofi
 
 ## Summary
 
