@@ -244,7 +244,7 @@ ESPHome builds the firmware from the YAML files in this repository, and Home Ass
 
 1. In Home Assistant open Settings, Add-ons, Add-on store, and install ESPHome Device Builder. Start it and open its web UI.
 2. Click New device, name it `heating-monitor`, choose ESP32, and skip the first install.
-3. Click Secrets (top right) and add the four lines from the secrets block below, with your own values.
+3. Click Secrets (top right) and add the five lines from the secrets block below, with your own values.
 4. Click Edit on the new device, delete everything, and paste the configuration from step 2 (Option 1).
 5. Connect the ESP32 to your computer by USB. Click Install, then "Plug into this computer". Use Chrome or Edge. Later updates go over Wi-Fi.
 6. Home Assistant shows "New device discovered" under Settings, Devices and services. Click Configure and enter the API key from your secrets.
@@ -253,6 +253,7 @@ ESPHome builds the firmware from the YAML files in this repository, and Home Ass
 # secrets.yaml
 wifi_ssid: "your-wifi-name"
 wifi_password: "your-wifi-password"
+ap_password: "fallback-ap-password, at least 8 characters"
 api_key: "paste a key generated at https://esphome.io/components/api/"
 ota_password: "choose-a-password"
 ```
@@ -302,7 +303,9 @@ wifi:
   password: !secret wifi_password
   ap:
     ssid: "${name} fallback"
+    password: !secret ap_password
 
+# serves the Wi-Fi setup page on the fallback access point
 captive_portal:
 
 sensor:
@@ -352,7 +355,7 @@ The configuration covers 118 heat pump registers, and every one now has a plain 
 ### 3. Find the 1-Wire addresses
 
 1. With both DS18B20 probes connected, click Logs on the device in ESPHome.
-2. Near the top of the boot log, the `one_wire` section lists two addresses that start with `0x`.
+2. Near the top of the boot log, the `one_wire` section lists two addresses that start with `0x` under `Found devices:`. This listing is part of the boot-time configuration dump, which the `DEBUG` log level in `config.yaml` keeps; `INFO` compiles it out.
 3. Paste them into `tank_addr` and `return_addr` and install again.
 4. Warm one probe in your hand to see which entity rises. Swap the two addresses if they are the wrong way round.
 
@@ -574,7 +577,7 @@ Most first-day problems are a swapped wire pair, and each has a quick test.
 |---------|--------------|-----|
 | Log shows "Modbus device=11 set offline" or no response | A and B swapped, or TXD and RXD swapped on the module | Swap A and B first. If still silent, swap the GPIO16 and GPIO17 wires |
 | Still no response | Wrong terminals, address or baud rate | Confirm the terminals in the unit's wiring diagram. Try `hp_address` from the controller's settings |
-| CRC errors now and then | Noise or missing reference | Connect E to module GND, keep the cable away from power cables, and raise `command_throttle` to 500ms |
+| CRC errors now and then | Noise or missing reference | Connect E to module GND, keep the cable away from power cables, and set a longer `turnaround_time` under `modbus:` in `config.yaml` (the default is 600ms) |
 | Heat pump values all -40 | Sensor not fitted on the unit | Normal for unused inputs; remove that entity |
 | Flue reads 0 or does not change | Thermocouple open or reversed | Check the two screw terminals on the MAX6675; swap the leads if the value falls when heated |
 | Flue reading jumps | Electrical noise on the lead | Route the lead away from mains cables and the RS485 cable |
