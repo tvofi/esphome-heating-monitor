@@ -72,8 +72,7 @@ text_sensor:
 
 binary_sensor:
   # On while the unit runs a defrost cycle (running mode 7). Pick this
-  # entity as the defrost sensor in the Tuya Heat Pump integration's
-  # options to replace its built-in defrost estimate.
+  # entity for any consumer that takes a defrost signal.
   - platform: template
     name: "HP defrost"
     device_class: running

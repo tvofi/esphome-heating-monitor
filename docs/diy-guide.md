@@ -267,7 +267,7 @@ The configuration is split into four files in this repository:
 |------|----------|
 | [heating-monitor.yaml](../heating-monitor.yaml) | The file you install. Substitutions, Wi-Fi, API, OTA and the Wi-Fi signal sensor; it pulls in the three files below as packages |
 | [config.yaml](../config.yaml) | Hardware: UART, Modbus, 1-Wire, SPI, the local sensors and every read-only heat pump register |
-| [derived-sensors.yaml](../derived-sensors.yaml) | Calculated values: thermal power and text versions of the running mode, hot water mode, inverter protection reason and Modbus parity |
+| [derived-sensors.yaml](../derived-sensors.yaml) | Calculated values: thermal power and text versions of the running mode, hot water mode, inverter protection reason and Modbus parity, and an HP defrost binary sensor (on while the running mode is 7) |
 | [controls.yaml](../controls.yaml) | Writable heat pump settings: mode, setpoints, curves, schedules, backup heat and input and output functions |
 
 To only read from the heat pump, delete the `controls:` line under `packages:`. Nothing can then be written to the unit.
