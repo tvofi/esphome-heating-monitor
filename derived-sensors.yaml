@@ -69,3 +69,14 @@ text_sensor:
         case 2: return {"Even"};
         default: return {"Unknown"};
       }
+
+binary_sensor:
+  # On while the unit runs a defrost cycle (running mode 7). Pick this
+  # entity as the defrost sensor in the Tuya Heat Pump integration's
+  # options to replace its built-in defrost estimate.
+  - platform: template
+    name: "HP defrost"
+    device_class: running
+    lambda: |-
+      if (isnan(id(hp_mode_raw).state)) return {};
+      return (int) id(hp_mode_raw).state == 7;
