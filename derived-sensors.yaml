@@ -69,3 +69,13 @@ text_sensor:
         case 2: return {"Even"};
         default: return {"Unknown"};
       }
+
+binary_sensor:
+  # On while the unit runs a defrost cycle (running mode 7). Pick this
+  # entity for any consumer that takes a defrost signal.
+  - platform: template
+    name: "HP defrost"
+    device_class: running
+    lambda: |-
+      if (isnan(id(hp_mode_raw).state)) return {};
+      return (int) id(hp_mode_raw).state == 7;

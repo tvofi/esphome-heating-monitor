@@ -20,7 +20,7 @@ The same hardware is listed on [devices.esphome.io](https://devices.esphome.io) 
 |---|---|
 | [`heating-monitor.yaml`](heating-monitor.yaml) | The file you flash: network settings, pulls in the three files below |
 | [`config.yaml`](config.yaml) | Hardware, local sensors and read-only heat pump registers |
-| [`derived-sensors.yaml`](derived-sensors.yaml) | Thermal power and text versions of mode and status codes |
+| [`derived-sensors.yaml`](derived-sensors.yaml) | Thermal power, text versions of mode and status codes, and an HP defrost binary sensor |
 | [`controls.yaml`](controls.yaml) | Writable heat pump settings (leave out to only read) |
 | [`secrets.yaml.example`](secrets.yaml.example) | Template for your secrets |
 | [`docs/diy-guide.md`](docs/diy-guide.md) | Full build guide: parts, wiring, installation, commissioning, DIP switches, troubleshooting |
