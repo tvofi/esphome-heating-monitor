@@ -253,8 +253,8 @@ ESPHome builds the firmware from the YAML files in this repository, and Home Ass
 # secrets.yaml
 wifi_ssid: "your-wifi-name"
 wifi_password: "your-wifi-password"
-api_key: "paste a key generated at https://esphome.io/components/api/"
-ota_password: "choose-a-password"
+ap_password: "fallback-ap-password, at least 8 characters"
+api_key: "paste a key generated at https://esphome.io/components/api/ (it also protects OTA updates)"
 ```
 
 The full configuration in the next step passes `esphome config` on ESPHome 2026.11.2. It has not been compiled or run on hardware.
@@ -295,14 +295,18 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    # updates are encrypted and authenticated with the API key (ESPHome requires the same key)
+    encryption:
+      key: !secret api_key
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
   ap:
     ssid: "${name} fallback"
+    password: !secret ap_password
 
+# serves the Wi-Fi setup page on the fallback access point
 captive_portal:
 
 sensor:
@@ -310,6 +314,19 @@ sensor:
     name: "WiFi signal"
     update_interval: 60s
 ```
+
+**Updating a device flashed with `ota_password`.** Earlier versions of this configuration protected OTA updates with a password; they are now encrypted with the API key. The device still asks for its old password on the one Wi-Fi update that installs the new firmware, and ESPHome only accepts a password next to `encryption:` when `allow_plaintext_upload: true` is set. For that one install, write the `ota:` block as:
+
+```yaml
+ota:
+  - platform: esphome
+    password: !secret ota_password    # the password the device runs now
+    encryption:
+      key: !secret api_key
+      allow_plaintext_upload: true    # also lets a device that never offered encryption take this update
+```
+
+Keep `ota_password` in your secrets for that install. Once that update has succeeded, the device runs the new firmware and no longer asks for a password: remove `password:` and `allow_plaintext_upload:` and delete `ota_password` from your secrets. Flashing over USB needs none of this.
 
 **Option 2: keep local copies.** Copy all four files into the ESPHome configuration folder (`/config/esphome/` in Home Assistant, reachable with the File editor or Samba add-on) and install `heating-monitor.yaml`. Use this if you want to change the shared files, for example for Option B.
 
@@ -352,7 +369,7 @@ The configuration covers 118 heat pump registers, and every one now has a plain 
 ### 3. Find the 1-Wire addresses
 
 1. With both DS18B20 probes connected, click Logs on the device in ESPHome.
-2. Near the top of the boot log, the `one_wire` section lists two addresses that start with `0x`.
+2. Near the top of the boot log, the `one_wire` section lists two addresses that start with `0x` under `Found devices:`. This listing is part of the boot-time configuration dump, which the `DEBUG` log level in `config.yaml` keeps; `INFO` compiles it out.
 3. Paste them into `tank_addr` and `return_addr` and install again.
 4. Warm one probe in your hand to see which entity rises. Swap the two addresses if they are the wrong way round.
 
@@ -574,7 +591,7 @@ Most first-day problems are a swapped wire pair, and each has a quick test.
 |---------|--------------|-----|
 | Log shows "Modbus device=11 set offline" or no response | A and B swapped, or TXD and RXD swapped on the module | Swap A and B first. If still silent, swap the GPIO16 and GPIO17 wires |
 | Still no response | Wrong terminals, address or baud rate | Confirm the terminals in the unit's wiring diagram. Try `hp_address` from the controller's settings |
-| CRC errors now and then | Noise or missing reference | Connect E to module GND, keep the cable away from power cables, and raise `command_throttle` to 500ms |
+| CRC errors now and then | Noise or missing reference | Connect E to module GND, keep the cable away from power cables, and set a longer `turnaround_time` under `modbus:` in `config.yaml` (the default is 600ms) |
 | Heat pump values all -40 | Sensor not fitted on the unit | Normal for unused inputs; remove that entity |
 | Flue reads 0 or does not change | Thermocouple open or reversed | Check the two screw terminals on the MAX6675; swap the leads if the value falls when heated |
 | Flue reading jumps | Electrical noise on the lead | Route the lead away from mains cables and the RS485 cable |
