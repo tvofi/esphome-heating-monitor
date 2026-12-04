@@ -45,6 +45,8 @@ The same hardware is listed on [devices.esphome.io](https://devices.esphome.io) 
 5. After the first boot, read the DS18B20 addresses from the log (the `one_wire` component lists them under `Found devices:` in the boot-time configuration dump, kept by the `DEBUG` log level), put them in `tank_addr` and `return_addr`, and flash again.
 6. Adopt the device in Home Assistant.
 
+A device flashed before OTA updates moved from `ota_password` to the API key still needs its old password for the one update that installs the change: see "Updating a device flashed with `ota_password`" in the [DIY guide](docs/diy-guide.md).
+
 ## Safety
 
 Mains-voltage work belongs to a licensed electrician. Writing heat pump registers or changing DIP switches can damage the unit and void its warranty. See [DISCLAIMER.md](DISCLAIMER.md).

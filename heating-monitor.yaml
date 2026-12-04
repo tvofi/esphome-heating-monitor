@@ -27,7 +27,9 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    # updates are encrypted and authenticated with the API key (ESPHome requires the same key)
+    encryption:
+      key: !secret api_key
 
 wifi:
   ssid: !secret wifi_ssid

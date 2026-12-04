@@ -244,7 +244,7 @@ ESPHome builds the firmware from the YAML files in this repository, and Home Ass
 
 1. In Home Assistant open Settings, Add-ons, Add-on store, and install ESPHome Device Builder. Start it and open its web UI.
 2. Click New device, name it `heating-monitor`, choose ESP32, and skip the first install.
-3. Click Secrets (top right) and add the five lines from the secrets block below, with your own values.
+3. Click Secrets (top right) and add the four lines from the secrets block below, with your own values.
 4. Click Edit on the new device, delete everything, and paste the configuration from step 2 (Option 1).
 5. Connect the ESP32 to your computer by USB. Click Install, then "Plug into this computer". Use Chrome or Edge. Later updates go over Wi-Fi.
 6. Home Assistant shows "New device discovered" under Settings, Devices and services. Click Configure and enter the API key from your secrets.
@@ -254,8 +254,7 @@ ESPHome builds the firmware from the YAML files in this repository, and Home Ass
 wifi_ssid: "your-wifi-name"
 wifi_password: "your-wifi-password"
 ap_password: "fallback-ap-password, at least 8 characters"
-api_key: "paste a key generated at https://esphome.io/components/api/"
-ota_password: "choose-a-password"
+api_key: "paste a key generated at https://esphome.io/components/api/ (it also protects OTA updates)"
 ```
 
 The full configuration in the next step passes `esphome config` on ESPHome 2026.11.2. It has not been compiled or run on hardware.
@@ -296,7 +295,9 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    # updates are encrypted and authenticated with the API key (ESPHome requires the same key)
+    encryption:
+      key: !secret api_key
 
 wifi:
   ssid: !secret wifi_ssid
@@ -313,6 +314,19 @@ sensor:
     name: "WiFi signal"
     update_interval: 60s
 ```
+
+**Updating a device flashed with `ota_password`.** Earlier versions of this configuration protected OTA updates with a password; they are now encrypted with the API key. The device still asks for its old password on the one Wi-Fi update that installs the new firmware, and ESPHome only accepts a password next to `encryption:` when `allow_plaintext_upload: true` is set. For that one install, write the `ota:` block as:
+
+```yaml
+ota:
+  - platform: esphome
+    password: !secret ota_password    # the password the device runs now
+    encryption:
+      key: !secret api_key
+      allow_plaintext_upload: true    # also lets a device that never offered encryption take this update
+```
+
+Keep `ota_password` in your secrets for that install. Once that update has succeeded, the device runs the new firmware and no longer asks for a password: remove `password:` and `allow_plaintext_upload:` and delete `ota_password` from your secrets. Flashing over USB needs none of this.
 
 **Option 2: keep local copies.** Copy all four files into the ESPHome configuration folder (`/config/esphome/` in Home Assistant, reachable with the File editor or Samba add-on) and install `heating-monitor.yaml`. Use this if you want to change the shared files, for example for Option B.
 
