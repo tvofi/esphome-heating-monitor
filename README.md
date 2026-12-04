@@ -6,7 +6,7 @@ An ESPHome configuration for an ESP32 that:
 
 - reads a **Rotenso Windmi** (GCHV/Giwee monoblock) heat pump over **Modbus RTU** (RS485, 9600 8N1, address 11), and can set its mode, setpoints and heating curve
 - measures **circuit flow** with a YF-B10 hall-effect flow sensor
-- measures **flue temperature** with a thermocouple (MAX31855)
+- measures **flue temperature** with a type K thermocouple (MAX6675)
 - measures **tank and return temperatures** with DS18B20 probes
 
 Everything shows up in Home Assistant via the native ESPHome API.
