@@ -1,8 +1,10 @@
 # Home Assistant heating monitor: Windmi
 
+> ⚠️ Experimental and AI-assisted. Provided as is, with no warranty and no liability. See [DISCLAIMER](../DISCLAIMER.md).
+
 ## Modbus, flow, flue and tank sensors
 
-Dec 3, 2026 · tvofi
+Dec 3, 2026
 
 ## Summary
 
