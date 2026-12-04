@@ -11,11 +11,17 @@ An ESPHome configuration for an ESP32 that:
 
 Everything shows up in Home Assistant via the native ESPHome API.
 
+The same hardware is listed on [devices.esphome.io](https://devices.esphome.io) as "Rotenso Windmi Heat Pump (Modbus)"
+(pending review), using the same `config.yaml`, `derived-sensors.yaml` and `controls.yaml`.
+
 ## Repository contents
 
 | File | What it is |
 |---|---|
-| [`heating-monitor.yaml`](heating-monitor.yaml) | ESPHome device configuration |
+| [`heating-monitor.yaml`](heating-monitor.yaml) | The file you flash: network settings, pulls in the three files below |
+| [`config.yaml`](config.yaml) | Hardware, local sensors and read-only heat pump registers |
+| [`derived-sensors.yaml`](derived-sensors.yaml) | Thermal power and text versions of mode and status codes |
+| [`controls.yaml`](controls.yaml) | Writable heat pump settings (leave out to only read) |
 | [`secrets.yaml.example`](secrets.yaml.example) | Template for your secrets |
 | [`docs/diy-guide.md`](docs/diy-guide.md) | Full build guide: parts, wiring, installation, commissioning, DIP switches, troubleshooting |
 | [`docs/images/`](docs/images/) | Diagrams used in the guide |
@@ -30,6 +36,7 @@ Everything shows up in Home Assistant via the native ESPHome API.
    cp secrets.yaml.example secrets.yaml
    ```
 3. Check the `substitutions:` at the top of `heating-monitor.yaml` (Modbus address, flow sensor constants, DS18B20 addresses).
+   To only read from the heat pump, remove the `controls:` line under `packages:`.
 4. Flash the ESP32:
    ```bash
    esphome run heating-monitor.yaml
