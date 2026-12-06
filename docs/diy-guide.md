@@ -364,7 +364,7 @@ The configuration covers 118 heat pump registers, and every one now has a plain 
 - Day schedules are bitmaps. The selects offer four presets (never, every day, weekdays, weekend); any other combination must be set on the controller.
 - Three entries marked read/write without a write address (1004H, 1019H, 1026H) are treated as read-only.
 - The newer manual edition (September 2023) is now checked page by page. Its row numbers run to 159 but skip 82, 84 to 106 and 150 to 158 in the middle of continuous pages, so those rows do not exist. Every row that does exist maps to a register in this configuration. It also confirms registers 0191H and 1033H and the option lists for inputs 6 to 8 and outputs 8 and 9. The page text is scrambled in places, so a few ranges could not be re-checked.
-- The heat pump entities, including the C++ snippets, compile in a native test build. Nothing has been run against a real unit.
+- Tested on one installation (ESP32 DevKit, `esp32dev`): the read-only registers, the DS18B20 sensors and their calibration, the thermal power and status decoding, and four controls (power on/off, operating mode, water setpoint and hot water setpoint). Every other control follows the manual's register list and has not been written on a unit. The "Tested on hardware" table on the devices.esphome.io page lists each part.
 
 ### 3. Find the 1-Wire addresses
 
@@ -375,7 +375,7 @@ The configuration covers 118 heat pump registers, and every one now has a plain 
 
 ### 4. Control: writable entities
 
-The control entities are in `controls.yaml` (step 2): 16 selects, 36 numbers and 4 switches. They appear under Configuration on the device page. Nothing is written until you change one. No write has been tested on a real unit.
+The control entities are in `controls.yaml` (step 2): 16 selects, 36 numbers and 4 switches. They appear under Configuration on the device page. Nothing is written until you change one. Four have been written on a unit: power on/off, operating mode, water setpoint and hot water setpoint. The others follow the manual's register list and have not been written on a unit, so check each one on the wired controller the first time you change it.
 
 **What can and cannot be written.** The limits above are the ranges printed in the manual's register list.
 
